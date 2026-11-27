@@ -1,0 +1,6 @@
+{
+  "name": "context-meter",
+  "description": "Shows how full your Claude Code chat is and adds /handoff to move the work into a fresh chat.",
+  "owner": { "name": "Shrey Parikh" },
+  "plugins": [{ "name": "context-meter", "source": "./" }]
+}
