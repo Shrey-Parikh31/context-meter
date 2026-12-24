@@ -1,0 +1,10 @@
+{
+  "name": "context-meter",
+  "version": "0.1.0",
+  "description": "Shows how full the chat's context is and its estimated cost, warns at 50% and 75%, and adds /handoff to write a handoff file for a fresh chat.",
+  "types": "./types/index.d.ts",
+  "license": "MIT",
+  "author": {
+    "name": "Shrey Parikh"
+  }
+}
