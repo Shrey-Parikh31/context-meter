@@ -1,12 +1,14 @@
 # context-meter
 
-A Claude Code mod that shows how full the current chat's context window is, right above the prompt, and gives you a `/handoff` command to move the work into a fresh chat before the old one gets slow and expensive.
+A Claude Code mod that shows what's left of your 5-hour and weekly limits, right above the prompt. When a chat gets too full, it tells you, and `/handoff` moves the work into a fresh one before the old one gets slow and expensive.
 
 ```
-Context 62% (124k of 200k tokens) · est. $1.84 · getting heavy
+5-hour ████░░░░░░░░ 38% left  resets in 2h 14m   Week █████████░░░ 71% left  resets in 3d 4h   Chat 80% full · time for /handoff
 ```
 
-The line is green under 50%, yellow from 50% and red from 75%. The first time a chat crosses each of those levels you get a toast. If the context drops again, after a `/compact` or `/clear`, the warnings reset.
+- **The bars** are green until half of a limit is used, yellow from 50% used and red from 75%.
+- **The line is there from the start.** A new chat shows the last limits any of your chats saw, and the countdowns move every minute.
+- **The chat's own fullness** shows up only from 50%, with a toast the first time it passes 50% and 75%. If the context drops again, after a `/compact` or `/clear`, those warnings reset.
 
 ## Install
 
@@ -16,7 +18,7 @@ Mods are an early-access feature of Claude Code, so you need a recent version.
 /plugin install context-meter --marketplace Shrey-Parikh31/context-meter
 ```
 
-Answer `y` to add the marketplace, then pick a scope. The meter appears from the next session.
+Answer `y` to add the marketplace, then pick a scope. The line appears from the next session.
 
 ## /handoff
 
@@ -32,7 +34,8 @@ You can name the topic yourself: `/handoff billing fix` gives `handoff_billing f
 
 ## Limits
 
-- **The cost is an estimate.** It comes from Claude Code's own client-side estimate and can be off in either direction. Your actual bill or plan usage is the real number. On a subscription plan it shows what the session would have cost at API prices, not what you pay.
+- **The limits need a Claude subscription.** Claude reports them with its replies, so the very first chat after installing says they'll show after the first reply. Without a subscription, the line shows how full the chat is and an estimated cost instead.
+- **One set of limits is remembered.** If you switch between two Claude accounts, a new chat shows the other account's numbers until its first reply.
 - **The thresholds are fixed** at 50% and 75%.
 - **Writing the handoff file is a normal Claude turn,** so it uses some tokens itself.
 - **Mods are early access.** The API they run on can change between Claude Code releases, so the meter may need an update after one.
@@ -43,7 +46,7 @@ You can name the topic yourself: `/handoff billing fix` gives `handoff_billing f
 claude plugin test .
 ```
 
-The tests draw the meter on the terminal and desktop surfaces, check that each warning toasts once, and check what `/handoff` asks Claude to do.
+The tests draw the line on all four surfaces (terminal, desktop, VS Code and mobile) in a new chat, after a reply, after a limit resets and with storage broken. They also check that each warning toasts once, and what `/handoff` asks Claude to do.
 
 ## Also by me
 
