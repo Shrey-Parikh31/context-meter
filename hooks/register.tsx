@@ -38,7 +38,12 @@ const duration = (ms: number) => {
 }
 
 async function show($: EngineInterface, u: Pick<SessionUsage, 'context' | 'cost'>) {
-  const m: Meter = { percent: u.context.percent ?? null, usd: u.cost ? u.cost.usd : null }
+  // context.percent is of the model's full window (1M), even when the person picked a smaller one (400k).
+  // A summary breakdown has the size in use, and is counted locally: no request, no tokens.
+  const { breakdown } = await $.session.usage({ breakdown: 'summary' }).then(s => s.context, () => u.context)
+  const { tokens } = u.context
+  const percent = tokens === undefined ? null : Math.min(100, (tokens / (breakdown?.rawMaxTokens || u.context.window)) * 100)
+  const m: Meter = { percent, usd: u.cost ? u.cost.usd : null }
   await update($, meter, () => m)
   const lv = level(m.percent)
   const before = await read($, warned)
@@ -115,7 +120,7 @@ export const register: Register = on => {
           const color = COLORS[level(used)]
           return (
             <Box key={w.kind} columnGap={1} alignItems="center">
-              <Text dimColor>{NAMES[w.kind]}</Text>
+              <Box width={6}><Text dimColor>{NAMES[w.kind]}</Text></Box>
               <Box width={12} height={isTerminal ? 1 : 0.3} backgroundColor={isTerminal ? 'userMessageBackground' : 'promptBorder'}>
                 <Box width={`${free}%`} height="100%" backgroundColor={color} />
               </Box>

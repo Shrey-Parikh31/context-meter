@@ -27,9 +27,13 @@ const RUN = { command: 'handoff', origin: { kind: 'composer' }, presentation: { 
 const SURFACES = ['terminal', 'desktop', 'vscode', 'mobile'] as const
 const PROPS = { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 3, bodyColumns: 80, scroll: { offset: 0, bodyRows: 3 }, view: {} }
 
-const beneath = (on: On, u: () => Usage) => {
+const beneath = (on: On, u: () => Usage, picked?: number) => {
   on('command.register', () => ({ value: { command: 'handoff' } }))
-  on('session.usage', () => ({ value: figures(u()) }))
+  on('session.usage', (_, e) => {
+    const value = figures(u())
+    // only the size matters here, so the rest of the breakdown is left out
+    return { value: e.breakdown && picked ? { ...value, context: { ...value.context, breakdown: { rawMaxTokens: picked } as never } } : value }
+  })
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('session.measure', (_, e) => ({ changed: e.changed }))
   on('ui.toast', () => ({ value: undefined }))
@@ -77,6 +81,15 @@ test('a reply updates the limits, and the context shows only from 50%', async ($
   expect(await line($)).toContain('Chat 55% full · /handoff soon')
   await reply($, { percent: 80 })
   expect(await line($)).toContain('Chat 80% full · time for /handoff')
+})
+
+test('fullness is measured against the context size the person picked, not the full model', async ($, on) => {
+  mock.clock(on)
+  mock.store(on)
+  beneath(on, () => ({}), 400_000)
+  await $.session.start(START)
+  await $.session.measure({ ...figures({ rateLimits: LIMITS }), context: { tokens: 292_000, percent: 29, window: 1_000_000 }, changed: ['context', 'rateLimits'] })
+  expect(await line($)).toContain('Chat 73% full · /handoff soon')
 })
 
 test('the countdown moves, and a window past its reset is full again', async ($, on) => {
