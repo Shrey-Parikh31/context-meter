@@ -34,7 +34,7 @@ You can name the topic yourself: `/handoff billing fix` gives `handoff_billing f
 
 ## Limits
 
-- **In normal Claude chat, it depends how you start the chat.** Start it from [claude.ai/task/new](https://claude.ai/task/new) with **Cowork** selected, and the line shows after your first message. Chats started with the normal New button don't run mods (tested December 2026), so there's no line there. `/handoff` is a skill, so it's there for those chats too.
+- **In normal Claude chat, it depends how you start the chat.** Start it from [claude.ai/task/new](https://claude.ai/task/new) with **Cowork** selected, or open `claude://cowork/new` for the desktop app (on a Mac: `open "claude://cowork/new"`), and the line shows after your first message. Chats started with the normal New button don't run mods (tested December 2026), so there's no line there. `/handoff` is a skill, so it's there for those chats too.
 - **The limits need a Claude subscription.** Claude reports them with its replies, so the very first chat after installing says they'll show after the first reply. Without a subscription, the line shows how full the chat is and an estimated cost instead.
 - **One set of limits is remembered.** If you switch between two Claude accounts, a new chat shows the other account's numbers until its first reply.
 - **The thresholds are fixed** at 50% and 75%.
