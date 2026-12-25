@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.2 (2026-12-24)
+
+**Fixed**
+- `/handoff` in claude.ai chats saved a file that a new chat couldn't open. Now it also pastes the text into the chat.
+
+**Changed**
+- `/handoff` is now a skill instead of a command inside the mod, so claude.ai chats that don't start mods can use it too.
+
+**Added**
+- The README explains how to get the line in normal Claude chat: start it from claude.ai/task/new with Cowork selected.
+
 ## 0.3.1 (2026-12-23)
 
 **Fixed**

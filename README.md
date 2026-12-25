@@ -28,13 +28,13 @@ When a chat gets heavy, type:
 /handoff
 ```
 
-Claude writes a short markdown file into the folder you're working in, named `handoff_<topic>_<date>.md`. It covers what the chat was for, the rules you set, key links and file locations, what got done, anything waiting on someone, and the open to-dos in order. Then it tells you where the file is. Start a new chat, point Claude at that file, and carry on with a short history instead of paying for the long one on every message.
+Claude writes a short markdown file into the folder you're working in, named `handoff_<topic>_<date>.md`. It covers what the chat was for, the rules you set, key links and file locations, what got done, anything waiting on someone, and the open to-dos in order. Then it tells you where the file is. In claude.ai chats, where a new chat can't open that file, it also pastes the text into the chat so you can copy it. Start a new chat, point Claude at that file, and carry on with a short history instead of paying for the long one on every message.
 
 You can name the topic yourself: `/handoff billing fix` gives `handoff_billing fix_<date>.md`.
 
 ## Limits
 
-- **It's made for Claude Code** (the terminal and the desktop app's Code tab). In normal Claude chat and Cowork, Claude often doesn't start mods, so the line and `/handoff` may be missing there.
+- **In normal Claude chat, it depends how you start the chat.** Start it from [claude.ai/task/new](https://claude.ai/task/new) with **Cowork** selected, and the line shows after your first message. Chats started with the normal New button don't run mods (tested December 2026), so there's no line there. `/handoff` is a skill, so it's there for those chats too.
 - **The limits need a Claude subscription.** Claude reports them with its replies, so the very first chat after installing says they'll show after the first reply. Without a subscription, the line shows how full the chat is and an estimated cost instead.
 - **One set of limits is remembered.** If you switch between two Claude accounts, a new chat shows the other account's numbers until its first reply.
 - **The thresholds are fixed** at 50% and 75%.
@@ -47,7 +47,7 @@ You can name the topic yourself: `/handoff billing fix` gives `handoff_billing f
 claude plugin test .
 ```
 
-The tests draw the line on all four surfaces (terminal, desktop, VS Code and mobile) in a new chat, after a reply, after a limit resets and with storage broken. They also check that each warning toasts once, and what `/handoff` asks Claude to do.
+The tests draw the line on all four surfaces (terminal, desktop, VS Code and mobile) in a new chat, after a reply, after a limit resets and with storage broken. They also check that each warning toasts once.
 
 ## Versions
 

@@ -1,6 +1,6 @@
 {
   "name": "context-meter",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Shows what's left of your 5-hour and weekly Claude limits, warns when a chat gets full, and adds /handoff to move the work into a fresh chat.",
   "types": "./types/index.d.ts",
   "license": "MIT",

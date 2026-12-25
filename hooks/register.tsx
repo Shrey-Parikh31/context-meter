@@ -17,17 +17,6 @@ const RED = 75
 const COLORS = ['success', 'warning', 'error'] as const
 const NAMES: Record<string, string> = { five_hour: '5-hour', seven_day: 'Week', spend_limit: 'Spend' }
 
-// `/handoff billing fix` names the topic; bare `/handoff` lets Claude pick one
-const handoff = (topic: string) =>
-  [
-    'Write a handoff file for this chat so I can continue in a fresh chat.',
-    'Save it as a markdown file in the current working directory named handoff_<topic>_<YYYY-MM-DD>.md',
-    topic ? `with "${topic}" as the topic.` : 'with a short topic of your choice.',
-    'Include: what this chat is for, my standing rules that applied here, key links and file locations,',
-    'what got done (with names, numbers and statuses), anything waiting on someone, and the open to-dos in order.',
-    'Only facts from this chat, no guesses. Keep it short enough to paste. Then tell me the full path of the file in one line.',
-  ].join(' ')
-
 const level = (p: number | null) => (p === null ? 0 : p >= RED ? 2 : p >= YELLOW ? 1 : 0)
 
 // "2h 14m", not a clock time: normal chat runs on a server in another time zone
@@ -70,20 +59,9 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await tick($)
     timer ??= $.clock.every(60_000, () => tick($))
-    await $.command.register({
-      name: 'handoff',
-      description: 'Write a handoff file so you can continue this work in a fresh chat',
-    })
     const ran = await next(e)
     await show($, await $.session.usage())
     return ran
-  })
-
-  on('command.run', { command: 'handoff' }, async ($, e) => {
-    // the engine refuses a submit from inside this hook (it would wait on the turn the hook holds), so send it just after
-    const text = handoff((e.args ?? '').trim())
-    $.clock.after(0, () => $.prompt.submit({ text, asUser: true }))
-    return { text: 'Asked Claude to write the handoff file.', isTextDisplayOnly: true }
   })
 
   on('session.measure', async ($, e, next) => {

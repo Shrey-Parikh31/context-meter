@@ -21,14 +21,10 @@ const figures = ({ percent, rateLimits = [] }: Usage) => ({
 const usage = (percent: number) => ({ value: figures({ percent }) })
 
 const START = { cwd: '/', surface: 'desktop', isInteractive: true } as const
-// /handoff as the person types it at the prompt
-const RUN = { command: 'handoff', origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 80 } } as const
-
 const SURFACES = ['terminal', 'desktop', 'vscode', 'mobile'] as const
 const PROPS = { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 3, bodyColumns: 80, scroll: { offset: 0, bodyRows: 3 }, view: {} }
 
 const beneath = (on: On, u: () => Usage, picked?: number) => {
-  on('command.register', () => ({ value: { command: 'handoff' } }))
   on('session.usage', (_, e) => {
     const value = figures(u())
     // only the size matters here, so the rest of the breakdown is left out
@@ -147,7 +143,6 @@ test('each warning toasts once, and again after the context drops', async ($, on
   mock.clock(on)
   mock.store(on)
   const toasts: string[] = []
-  on('command.register', () => ({ value: { command: 'handoff' } }))
   on('session.usage', () => usage(percent))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('ui.toast', (_, e) => {
@@ -166,29 +161,4 @@ test('each warning toasts once, and again after the context drops', async ($, on
     'Chat is 80% full. Type /handoff and start a fresh chat.',
     'Chat is 55% full. Plan to hand off soon.',
   ])
-})
-
-test('/handoff asks Claude for a handoff file in the working directory', async ($, on) => {
-  const sent: string[] = []
-  const clock = mock.clock(on)
-  mock.store(on)
-  on('command.register', () => ({ value: { command: 'handoff' } }))
-  on('session.usage', () => usage(10))
-  on('session.start', (_, e) => ({ cwd: e.cwd }))
-  on('prompt.submit', (_, e) => {
-    sent.push(e.text)
-    return { text: e.text, context: [] }
-  })
-
-  await $.session.start(START)
-  await $.command.run({ ...RUN, args: ' billing fix ' })
-  await clock.settle()
-  await $.command.run({ ...RUN, args: '' })
-  await clock.settle()
-
-  expect(sent.length).toBe(2)
-  expect(sent[0]).toContain('current working directory')
-  expect(sent[0]).toContain('"billing fix" as the topic')
-  expect(sent[1]).toContain('a short topic of your choice')
-  expect(sent.join(' ')).not.toContain('/mnt/')
 })
